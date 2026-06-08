@@ -1,0 +1,74 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Game Bug Tracker{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=13">
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-mark">GB</div>
+                <div>
+                    <div class="brand-title">Game Bug Tracker</div>
+                    <div class="brand-subtitle">Система учета игровых ошибок</div>
+                </div>
+            </div>
+
+            {% if request.user.is_authenticated %}
+                <nav class="sidebar-nav">
+                    <a href="/dashboard/">Панель управления</a>
+                    <a href="/bugs/">Список ошибок</a>
+
+                    {% if role_flags.can_create_bug %}
+                        <a href="/bugs/create/">Зарегистрировать ошибку</a>
+                    {% endif %}
+
+                    {% if role_flags.can_view_reported_bugs %}
+                        <a href="/bugs/reported-by-me/">Зарегистрированные мной ошибки</a>
+                    {% endif %}
+
+                    {% if role_flags.can_view_my_tasks %}
+                        <a href="/bugs/my-tasks/">Назначенные мне ошибки</a>
+                    {% endif %}
+
+                    <a href="/projects/">Проекты</a>
+
+                    {% if request.user.is_staff %}
+                        <a href="/admin/">Админка</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+
+            <div class="sidebar-spacer"></div>
+
+            {% if request.user.is_authenticated %}
+                <div class="sidebar-user">
+                    <div class="sidebar-user-label">Пользователь</div>
+                    <div class="sidebar-user-name">{{ request.user.username }}</div>
+                    <a href="/logout/" class="sidebar-auth-link">Выйти</a>
+                </div>
+            {% elif request.path != "/login/" %}
+                <div class="sidebar-user">
+                    <div class="sidebar-user-label">Авторизация</div>
+                    <a href="/login/" class="sidebar-auth-link">Войти</a>
+                </div>
+            {% endif %}
+        </aside>
+
+        <div class="content-area">
+            <header class="topbar">
+                <h1 class="topbar-title">{% block page_title %}Game Bug Tracker{% endblock %}</h1>
+                <p class="topbar-subtitle">{% block page_subtitle %}Система учета игровых ошибок{% endblock %}</p>
+            </header>
+
+            <main class="page-content">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+</body>
+</html>
