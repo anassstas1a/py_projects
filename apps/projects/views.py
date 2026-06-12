@@ -83,3 +83,71 @@ def project_delete(request, project_id):
         "projects/project_confirm_delete.html",
         {"project": project},
     )
+
+
+@role_required(ROLE_MANAGER, ROLE_ADMIN)
+def version_create(request, project_id):
+    project = get_object_or_404(Project, id=project_id)
+
+    if request.method == "POST":
+        form = GameVersionForm(request.POST)
+        if form.is_valid():
+            version = form.save(commit=False)
+            version.project = project
+            version.save()
+            return redirect("project_detail", project_id=project.id)
+    else:
+        form = GameVersionForm()
+
+    return render(
+        request,
+        "projects/version_form.html",
+        {
+            "form": form,
+            "project": project,
+        },
+    )
+
+
+@role_required(ROLE_MANAGER, ROLE_ADMIN)
+def version_update(request, project_id, version_id):
+    project = get_object_or_404(Project, id=project_id)
+    version = get_object_or_404(GameVersion, id=version_id, project_id=project.id)
+
+    if request.method == "POST":
+        form = GameVersionForm(request.POST, instance=version)
+        if form.is_valid():
+            form.save()
+            return redirect("project_detail", project_id=project.id)
+    else:
+        form = GameVersionForm(instance=version)
+
+    return render(
+        request,
+        "projects/version_form.html",
+        {
+            "form": form,
+            "project": project,
+            "version": version,
+            "is_edit": True,
+        },
+    )
+
+
+@role_required(ROLE_MANAGER, ROLE_ADMIN)
+def version_delete(request, project_id, version_id):
+    project = get_object_or_404(Project, id=project_id)
+    version = get_object_or_404(GameVersion, id=version_id, project_id=project.id)
+
+    if request.method == "POST":
+        version.delete()
+        return redirect("project_detail", project_id=project.id)
+
+    return render(
+        request,
+        "projects/version_confirm_delete.html",
+        {
+            "project": project,
+            "version": version,
+        },
+    )

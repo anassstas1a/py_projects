@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Удаление версии{% endblock %}
+{% block page_title %}Удаление версии{% endblock %}
+{% block page_subtitle %}Подтверждение удаления версии игры{% endblock %}
+
+{% block content %}
+    <div class="delete-card">
+        <h2>Удалить версию?</h2>
+
+        <p class="delete-text">
+            Вы действительно хотите удалить версию
+            <strong>{{ version.version }}</strong>
+            проекта
+            <strong>«{{ project.name }}»</strong>?
+        </p>
+
+        <p class="delete-warning">
+            Если эта версия была привязана к ошибкам, ссылка на версию у таких ошибок будет очищена.
+        </p>
+
+        <form method="post" class="delete-form">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Да, удалить</button>
+            <a href="/projects/{{ project.id }}/" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+{% endblock %}

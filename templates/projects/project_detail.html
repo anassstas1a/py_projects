@@ -1,3 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.name }}{% endblock %}
+{% block page_title %}{{ project.name }}{% endblock %}
+{% block page_subtitle %}Подробная информация по выбранному проекту{% endblock %}
+
+{% block content %}
+    <div class="section-head">
+        <div>
+            <p class="section-text">{{ project.description|default:"Описание проекта пока не заполнено." }}</p>
+        </div>
+
+        <div class="header-actions">
+            {% if role_flags.can_manage_projects %}
+                <a href="/projects/{{ project.id }}/edit/" class="btn">Редактировать проект</a>
+                <a href="/projects/{{ project.id }}/versions/create/" class="btn">Добавить версию</a>
                 <a href="/projects/{{ project.id }}/delete/" class="btn btn-danger">Удалить проект</a>
             {% endif %}
 
@@ -48,5 +64,53 @@
             </div>
         </div>
 
+        <div class="detail-card">
+            <h3>Версии</h3>
+
+            {% if versions %}
+                <div class="versions-list">
+                    {% for version in versions %}
+                        <div class="version-item">
+                            <div class="version-head">
+                                <div>
+                                    <div class="version-main">
+                                        <strong>{{ version.version }}</strong>
+                                        {% if version.build_number %}
+                                            <span class="version-build">({{ version.build_number }})</span>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="version-extra">
+                                        {% if version.release_date %}
+                                            Дата релиза: {{ version.release_date|date:"d.m.Y" }}
+                                        {% else %}
+                                            Дата релиза не указана
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                {% if role_flags.can_manage_projects %}
+                                    <div class="version-actions">
+                                        <a href="/projects/{{ project.id }}/versions/{{ version.id }}/edit/" class="btn btn-small">Редактировать</a>
+                                        <a href="/projects/{{ project.id }}/versions/{{ version.id }}/delete/" class="btn btn-small btn-danger">Удалить</a>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="version-meta">
+                                {% if version.is_active %}
+                                    <span class="badge badge-success">Актуальная</span>
+                                {% else %}
+                                    <span class="badge badge-muted">Неактуальная</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="section-text">Версии пока не добавлены.</p>
+            {% endif %}
+        </div>
     </div>
+
 {% endblock %}
