@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if is_edit %}Редактирование проекта{% else %}Создание проекта{% endif %}
+{% endblock %}
+
+{% block page_title %}
+    {% if is_edit %}Редактирование проекта{% else %}Создание проекта{% endif %}
+{% endblock %}
+
+{% block page_subtitle %}
+    {% if is_edit %}
+        Изменение данных игрового проекта
+    {% else %}
+        Добавление нового игрового проекта в систему
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <div class="section-head">
+        <div>
+            <h2 class="section-title">
+                {% if is_edit %}Редактировать проект{% else %}Новый проект{% endif %}
+            </h2>
+            <p class="section-text">
+                {% if is_edit %}
+                    Внесите изменения и сохраните обновленную запись.
+                {% else %}
+                    Заполните форму и сохраните новый проект.
+                {% endif %}
+            </p>
+        </div>
+
+        {% if is_edit %}
+            <a href="/projects/{{ project.id }}/" class="btn btn-secondary">Назад к проекту</a>
+        {% else %}
+            <a href="/projects/" class="btn btn-secondary">Назад к проектам</a>
+        {% endif %}
+    </div>
+
+    <div class="form-card">
+        <form method="post">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                        <div class="error-text">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <div class="form-actions">
+                <button type="submit" class="btn">
+                    {% if is_edit %}Сохранить изменения{% else %}Сохранить проект{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Проекты{% endblock %}
+{% block page_title %}Проекты{% endblock %}
+{% block page_subtitle %}Список игровых проектов и сводная информация по ним{% endblock %}
+
+{% block content %}
+    <div class="section-head">
+        <div></div>
+
+        {% if role_flags.can_manage_projects %}
+            <div class="header-actions">
+                <a href="/projects/create/" class="btn">Создать проект</a>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if projects %}
+        <div class="project-grid">
+            {% for project in projects %}
+                <a href="/projects/{{ project.id }}/" class="project-card">
+                    <div class="project-card-top">
+                        <h3>{{ project.name }}</h3>
+                        <span class="project-code">{{ project.code }}</span>
+                    </div>
+
+                    <div class="project-description">
+                        {{ project.description|default:"Описание проекта пока не заполнено." }}
+                    </div>
+
+                    <div class="project-stats">
+                        <div class="project-stat">
+                            <span class="project-stat-label">Версий</span>
+                            <strong>{{ project.versions_count }}</strong>
+                        </div>
+
+                        <div class="project-stat">
+                            <span class="project-stat-label">Ошибок</span>
+                            <strong>{{ project.total_bugs }}</strong>
+                        </div>
+
+                        <div class="project-stat">
+                            <span class="project-stat-label">Открытых</span>
+                            <strong>{{ project.open_bugs }}</strong>
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>Проекты пока не добавлены</h3>
+            <p>Создайте первый проект, чтобы начать работу с системой.</p>
+        </div>
+    {% endif %}
+{% endblock %}

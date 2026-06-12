@@ -1,15 +1,10 @@
 from django.contrib import admin
 from django.urls import include, path
-from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse
-
-
-@login_required
-def home(request):
-    return HttpResponse('Game Bug Tracker')
+from django.views.generic import RedirectView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("", home),
+    path("", RedirectView.as_view(url="/projects/", permanent=False)),
     path("", include("apps.users.urls")),
+    path("", include("apps.projects.urls")),
 ]

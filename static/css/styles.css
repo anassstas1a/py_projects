@@ -403,6 +403,178 @@ input[type="checkbox"] {
     margin-bottom: 18px;
 }
 
+/* Удаление */
+
+.delete-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px;
+    max-width: 700px;
+}
+
+.delete-card h2 {
+    margin-top: 0;
+    margin-bottom: 16px;
+}
+
+.delete-text {
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+.delete-warning {
+    color: var(--danger);
+    margin-bottom: 24px;
+    font-weight: 600;
+}
+
+.delete-form {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* Проекты и версии */
+
+.project-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.project-card {
+    display: block;
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.project-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+}
+
+.project-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.project-card-top h3 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.project-code {
+    background: #eef3f8;
+    color: #334155;
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.project-description {
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.project-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.project-stat {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.project-stat-label {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.project-detail-grid {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.versions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.version-item {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.version-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.version-main {
+    margin-bottom: 8px;
+    font-size: 16px;
+}
+
+.version-build {
+    color: var(--muted);
+    margin-left: 6px;
+}
+
+.version-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.version-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.version-extra {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.recent-bugs-card {
+    margin-top: 24px;
+}
+
+.no-shadow {
+    box-shadow: none;
+    background: transparent;
+    padding: 0;
+}
+
 /* Авторизация */
 
 .login-wrapper {

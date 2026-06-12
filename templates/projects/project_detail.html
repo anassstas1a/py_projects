@@ -1,0 +1,52 @@
+                <a href="/projects/{{ project.id }}/delete/" class="btn btn-danger">Удалить проект</a>
+            {% endif %}
+
+            <a href="/projects/" class="btn btn-secondary">Назад к проектам</a>
+        </div>
+    </div>
+
+    <div class="detail-grid">
+        <div class="detail-card">
+            <h3>Основная информация</h3>
+
+            <div class="info-table">
+                <div class="info-item">
+                    <span class="info-label">Название</span>
+                    <span class="info-value">{{ project.name }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Код</span>
+                    <span class="info-value">{{ project.code }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Активный</span>
+                    <span class="info-value">
+                        {% if project.is_active %}
+                            <span class="badge badge-success">Да</span>
+                        {% else %}
+                            <span class="badge badge-muted">Нет</span>
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Всего версий</span>
+                    <span class="info-value">{{ project.versions_count }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Всего ошибок</span>
+                    <span class="info-value">{{ project.total_bugs }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Открытых ошибок</span>
+                    <span class="info-value">{{ project.open_bugs }}</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+{% endblock %}
