@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Список ошибок{% endblock %}
+{% block page_title %}Список ошибок{% endblock %}
+{% block page_subtitle %}Просмотр и фильтрация зарегистрированных ошибок{% endblock %}
+
+{% block content %}
+    <div class="section-head">
+        <div></div>
+
+        <div class="header-actions">
+            {% if role_flags.can_create_bug %}
+                <a href="/bugs/create/" class="btn">Зарегистрировать ошибку</a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if bugs %}
+        <div class="table-card">
+            <table class="styled-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Название</th>
+                        <th>Проект</th>
+                        <th>Версия</th>
+                        <th>Статус</th>
+                        <th>Приоритет</th>
+                        <th>Исполнитель</th>
+                        <th>Дата создания</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for bug in bugs %}
+                        <tr>
+                            <td>#{{ bug.id }}</td>
+
+                            <td>
+                                <a href="/bugs/{{ bug.id }}/" class="table-link">
+                                    {{ bug.title }}
+                                </a>
+                            </td>
+
+                            <td>{{ bug.project }}</td>
+
+                            <td>
+                                {% if bug.game_version %}
+                                    {{ bug.game_version.version }}
+                                    {% if bug.game_version.build_number %}
+                                        ({{ bug.game_version.build_number }})
+                                    {% endif %}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="status-with-badge">
+                                    {% if bug.status == "new" %}
+                                        <span class="badge badge-status-new">
+                                            {{ bug.get_status_display }}
+                                        </span>
+                                    {% elif bug.status == "in_progress" %}
+                                        <span class="badge badge-status-in-progress">
+                                            {{ bug.get_status_display }}
+                                        </span>
+                                    {% elif bug.status == "ready_for_test" %}
+                                        <span class="badge badge-status-ready">
+                                            {{ bug.get_status_display }}
+                                        </span>
+                                    {% elif bug.status == "closed" %}
+                                        <span class="badge badge-status-closed">
+                                            {{ bug.get_status_display }}
+                                        </span>
+                                    {% elif bug.status == "rejected" %}
+                                        <span class="badge badge-status-rejected">
+                                            {{ bug.get_status_display }}
+                                        </span>
+                                    {% endif %}
+
+                                    {% if bug.is_overdue %}
+                                        <span class="badge badge-overdue">
+                                            Просрочена
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </td>
+
+                            <td>
+                                {% if bug.priority == "low" %}
+                                    <span class="badge badge-priority-low">
+                                        {{ bug.get_priority_display }}
+                                    </span>
+                                {% elif bug.priority == "medium" %}
+                                    <span class="badge badge-priority-medium">
+                                        {{ bug.get_priority_display }}
+                                    </span>
+                                {% elif bug.priority == "high" %}
+                                    <span class="badge badge-priority-high">
+                                        {{ bug.get_priority_display }}
+                                    </span>
+                                {% elif bug.priority == "critical" %}
+                                    <span class="badge badge-priority-critical">
+                                        {{ bug.get_priority_display }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if bug.assignee %}
+                                    {{ bug.assignee }}
+                                {% elif bug.status != "closed" and bug.status != "rejected" %}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>{{ bug.created_at|date:"d.m.Y H:i" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>Ошибки не найдены</h3>
+            <p>По выбранным параметрам записи отсутствуют.</p>
+        </div>
+    {% endif %}
+{% endblock %}

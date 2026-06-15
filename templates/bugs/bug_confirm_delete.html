@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Удаление ошибки{% endblock %}
+{% block page_title %}Удаление ошибки{% endblock %}
+{% block page_subtitle %}Подтверждение удаления выбранной записи{% endblock %}
+
+{% block content %}
+    <div class="delete-card">
+        <h2>Удалить ошибку?</h2>
+
+        <p class="delete-text">
+            Вы действительно хотите удалить ошибку
+            <strong>«{{ bug.title }}»</strong>?
+        </p>
+
+        <p class="delete-warning">
+            Это действие удалит ошибку и связанные комментарии.
+        </p>
+
+        <form method="post" class="delete-form">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Да, удалить</button>
+            <a href="/bugs/{{ bug.id }}/" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+{% endblock %}

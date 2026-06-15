@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Редактирование ошибки{% else %}Регистрация ошибки{% endif %}{% endblock %}
+{% block page_title %}{% if is_edit %}Редактирование ошибки{% else %}Регистрация ошибки{% endif %}{% endblock %}
+{% block page_subtitle %}
+    {% if is_edit %}
+        Изменение данных выбранной ошибки
+    {% else %}
+        Регистрация новой игровой ошибки в системе
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <div class="section-head">
+        <div></div>
+
+        <div class="header-actions">
+            {% if is_edit %}
+                <a href="/bugs/{{ bug.id }}/" class="btn btn-secondary">Назад к карточке</a>
+            {% else %}
+                <a href="/bugs/" class="btn btn-secondary">Назад к списку</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="form-card">
+        {% if not is_edit %}
+            <p class="section-text form-note">
+                Автор ошибки будет установлен автоматически: <strong>{{ request.user.username }}</strong>
+            </p>
+        {% endif %}
+
+        {% if form.errors %}
+            <div class="login-error">
+                Проверьте форму: заполните обязательные поля и исправьте ошибки.
+            </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="{{ form.title.id_for_label }}">Краткое название</label>
+                {{ form.title }}
+                {{ form.title.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.description.id_for_label }}">Описание проблемы</label>
+                {{ form.description }}
+                {{ form.description.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.steps_to_reproduce.id_for_label }}">Шаги воспроизведения</label>
+                {{ form.steps_to_reproduce }}
+                {{ form.steps_to_reproduce.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.expected_result.id_for_label }}">Ожидаемый результат</label>
+                {{ form.expected_result }}
+                {{ form.expected_result.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.actual_result.id_for_label }}">Фактический результат</label>
+                {{ form.actual_result }}
+                {{ form.actual_result.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.project.id_for_label }}">Проект</label>
+                {{ form.project }}
+                {{ form.project.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.game_version.id_for_label }}">Версия игры</label>
+                {{ form.game_version }}
+                {{ form.game_version.errors }}
+            </div>
+
+            {% if form.status %}
+                <div class="form-group">
+                    <label for="{{ form.status.id_for_label }}">Статус</label>
+                    {{ form.status }}
+                    {{ form.status.errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="{{ form.priority.id_for_label }}">Приоритет</label>
+                {{ form.priority }}
+                {{ form.priority.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.bug_type.id_for_label }}">Тип ошибки</label>
+                {{ form.bug_type }}
+                {{ form.bug_type.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.assignee.id_for_label }}">Исполнитель</label>
+                {{ form.assignee }}
+                {{ form.assignee.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.deadline.id_for_label }}">Срок исправления</label>
+                {{ form.deadline }}
+                {{ form.deadline.errors }}
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn">
+                    {% if is_edit %}Сохранить изменения{% else %}Сохранить ошибку{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const projectSelect = document.getElementById("id_project");
+            const versionSelect = document.getElementById("id_game_version");
+
+            if (!projectSelect || !versionSelect) {
+                return;
+            }
+
+            function setVersionPlaceholder(text, disabled = true) {
+                versionSelect.innerHTML = "";
+
+                const option = document.createElement("option");
+                option.value = "";
+                option.textContent = text;
+                option.selected = true;
+
+                versionSelect.appendChild(option);
+                versionSelect.disabled = disabled;
+            }
+
+            async function loadVersions(projectId, selectedVersionId = null) {
+                if (!projectId) {
+                    setVersionPlaceholder("Сначала выберите проект", true);
+                    return;
+                }
+
+                setVersionPlaceholder("Загрузка версий...", true);
+
+                try {
+                    const response = await fetch(`/api/projects/${projectId}/versions/`);
+
+                    if (!response.ok) {
+                        throw new Error("Не удалось получить список версий");
+                    }
+
+                    const data = await response.json();
+
+                    versionSelect.innerHTML = "";
+
+                    const emptyOption = document.createElement("option");
+                    emptyOption.value = "";
+                    emptyOption.textContent = "---------";
+                    versionSelect.appendChild(emptyOption);
+
+                    data.versions.forEach(function (version) {
+                        const option = document.createElement("option");
+                        option.value = version.id;
+                        option.textContent = version.label;
+
+                        if (
+                            selectedVersionId &&
+                            String(version.id) === String(selectedVersionId)
+                        ) {
+                            option.selected = true;
+                        }
+
+                        versionSelect.appendChild(option);
+                    });
+
+                    versionSelect.disabled = false;
+                } catch (error) {
+                    console.error("Ошибка загрузки версий:", error);
+                    setVersionPlaceholder("Не удалось загрузить версии", true);
+                }
+            }
+
+            projectSelect.addEventListener("change", function () {
+                loadVersions(this.value);
+            });
+
+            const initialProjectId = projectSelect.value;
+            const initialVersionId = versionSelect.value;
+
+            if (initialProjectId) {
+                loadVersions(initialProjectId, initialVersionId);
+            } else {
+                setVersionPlaceholder("Сначала выберите проект", true);
+            }
+        });
+    </script>
+{% endblock %}

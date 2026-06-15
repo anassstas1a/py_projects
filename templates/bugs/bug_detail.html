@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}{{ bug.title }}{% endblock %}
+{% block page_title %}{{ bug.title }}{% endblock %}
+{% block page_subtitle %}Карточка ошибки #{{ bug.id }}{% endblock %}
+
+{% block content %}
+    <div class="section-head">
+        <div>
+            {% comment %} <p class="section-text">Просмотр полной информации об ошибке.</p> {% endcomment %}
+        </div>
+
+        <div class="header-actions">
+            {% if can_edit_current_bug %}
+                <a href="/bugs/{{ bug.id }}/edit/" class="btn">Редактировать</a>
+            {% endif %}
+
+            {% if role_flags.can_delete_bug %}
+                <a href="/bugs/{{ bug.id }}/delete/" class="btn btn-danger">Удалить</a>
+            {% endif %}
+
+            <a href="/bugs/" class="btn btn-secondary">Назад к списку</a>
+        </div>
+    </div>
+
+    {% if bug.is_overdue %}
+        <div class="overdue-alert">
+            Срок исправления истёк
+        </div>
+    {% endif %}
+
+    <div class="detail-grid">
+        <div class="detail-card">
+            <h3>Основная информация</h3>
+
+            <div class="info-table">
+                <div class="info-item">
+                    <span class="info-label">ID</span>
+                    <span class="info-value">#{{ bug.id }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Проект</span>
+                    <span class="info-value">{{ bug.project }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Версия игры</span>
+                    <span class="info-value">
+                        {% if bug.game_version %}
+                            {{ bug.game_version.version }}
+                            {% if bug.game_version.build_number %}
+                                ({{ bug.game_version.build_number }})
+                            {% endif %}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Статус</span>
+                    <span class="info-value">{{ bug.get_status_display }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Приоритет</span>
+                    <span class="info-value">{{ bug.get_priority_display }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Тип ошибки</span>
+                    <span class="info-value">{{ bug.get_bug_type_display }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Автор</span>
+                    <span class="info-value">{{ bug.author }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Исполнитель</span>
+                    <span class="info-value">{{ bug.assignee|default:"—" }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Срок исправления</span>
+                    <span class="info-value">{{ bug.deadline|date:"d.m.Y"|default:"—" }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Создана</span>
+                    <span class="info-value">{{ bug.created_at|date:"d.m.Y H:i" }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Обновлена</span>
+                    <span class="info-value">{{ bug.updated_at|date:"d.m.Y H:i" }}</span>
+                </div>
+            </div>
+        
+            <p>{{ bug.description|linebreaksbr }}</p>
+        </div>
+    </div>
+{% endblock %}
