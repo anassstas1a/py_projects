@@ -62,3 +62,17 @@ class BugForm(forms.ModelForm):
             )
 
         return cleaned_data
+
+
+class BugCommentForm(forms.ModelForm):
+    class Meta:
+        model = BugComment
+        fields = ["text"]
+        widgets = {
+            "text": forms.Textarea(
+                attrs={
+                    "rows": 4,
+                    "placeholder": "Введите комментарий",
+                }
+            )
+        }

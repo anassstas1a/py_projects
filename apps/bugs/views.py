@@ -10,7 +10,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from openpyxl import Workbook
 
-from apps.bugs.forms import BugForm
+from apps.bugs.forms import BugCommentForm, BugForm
 from apps.bugs.models import Bug
 from apps.projects.models import GameVersion, Project
 from apps.users.permissions import (
@@ -192,11 +192,55 @@ def bug_delete(request, bug_id):
 
 @login_required
 def bug_detail(request, bug_id):
-    bug = get_object_or_404(Bug, id=bug_id)
-    return render(request, "bugs/bug_detail.html", {
-        "bug": bug,
-        "can_edit_current_bug": can_edit_bug(request.user, bug),
-    })
+    bug = get_object_or_404(
+        Bug.objects.select_related(
+            "project",
+            "game_version",
+            "author",
+            "assignee",
+        ).prefetch_related(
+            "comments__author",
+        ),
+        id=bug_id,
+    )
+
+    if request.method == "POST":
+        comment_form = BugCommentForm(request.POST)
+
+        if comment_form.is_valid():
+            comment = comment_form.save(commit=False)
+            comment.bug = bug
+            comment.author = request.user
+            comment.save()
+
+            return redirect("bug_detail", bug_id=bug.id)
+    else:
+        comment_form = BugCommentForm()
+
+    developers = (
+        User.objects.filter(
+            groups__name__in=[
+                ROLE_DEVELOPER,
+                ROLE_MANAGER,
+                ROLE_ADMIN,
+            ],
+            is_active=True,
+        )
+        .distinct()
+        .order_by("username")
+    )
+
+    return render(
+        request,
+        "bugs/bug_detail.html",
+        {
+            "bug": bug,
+            "comment_form": comment_form,
+            "developers": developers,
+            "can_edit_current_bug": can_edit_bug(request.user, bug),
+            "can_assign_current_bug": can_assign_bug(request.user, bug),
+        },
+    )
 
 
 @login_required

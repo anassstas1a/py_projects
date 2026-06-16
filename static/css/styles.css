@@ -617,6 +617,42 @@ input[type="checkbox"] {
     gap: 14px;
 }
 
+.comment-item,
+.history-item {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.comment-meta,
+.history-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: #64748b;
+}
+
+.comment-text,
+.history-text {
+    line-height: 1.6;
+    color: #334155;
+}
+
+.comment-form-block {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.comment-form-block h4 {
+    margin: 0 0 14px;
+    font-size: 18px;
+    color: #0f172a;
+}
+
 /* Удаление */
 
 .delete-card {
