@@ -98,8 +98,31 @@
                     <span class="info-value">{{ bug.updated_at|date:"d.m.Y H:i" }}</span>
                 </div>
             </div>
-        
-            <p>{{ bug.description|linebreaksbr }}</p>
+        </div>
+
+        <div class="detail-card">
+            <h3>Описание и воспроизведение</h3>
+
+            <div class="detail-block">
+                <h4>Описание проблемы</h4>
+                <p>{{ bug.description|linebreaksbr }}</p>
+            </div>
+
+            <div class="detail-block">
+                <h4>Шаги воспроизведения</h4>
+                <p>{{ bug.steps_to_reproduce|default:"—"|linebreaksbr }}</p>
+            </div>
+
+            <div class="detail-block">
+                <h4>Ожидаемый результат</h4>
+                <p>{{ bug.expected_result|default:"—"|linebreaksbr }}</p>
+            </div>
+
+            <div class="detail-block">
+                <h4>Фактический результат</h4>
+                <p>{{ bug.actual_result|default:"—"|linebreaksbr }}</p>
+            </div>
         </div>
     </div>
-{% endblock %}
+
+    {% endblock %}
