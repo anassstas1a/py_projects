@@ -171,4 +171,26 @@
         {% endif %}
     </div>
 
+    <div class="detail-card history-card">
+        <h3>История изменений</h3>
+
+        {% if bug.history_entries.all %}
+            <div class="history-list">
+                {% for entry in bug.history_entries.all %}
+                    <div class="history-item">
+                        <div class="history-meta">
+                            <strong>{{ entry.author }}</strong>
+                            <span>{{ entry.created_at|date:"d.m.Y H:i" }}</span>
+                        </div>
+                        <div class="history-text">
+                            <strong>{{ entry.field_name }}</strong>:
+                            {{ entry.old_value|default:"—" }} → {{ entry.new_value|default:"—" }}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="section-text">История изменений пока пуста.</p>
+        {% endif %}
+    </div>
 {% endblock %}
