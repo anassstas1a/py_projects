@@ -11,7 +11,7 @@ from django.utils import timezone
 from openpyxl import Workbook
 
 from apps.bugs.forms import BugCommentForm, BugForm
-from apps.bugs.models import Bug
+from apps.bugs.models import Bug, BugHistory
 from apps.projects.models import GameVersion, Project
 from apps.users.permissions import (
     ROLE_ADMIN,
@@ -42,6 +42,13 @@ def bug_create(request):
             bug.status = Bug.Status.NEW
             bug.save()
 
+            BugHistory.objects.create(
+                bug=bug,
+                author=request.user,
+                field_name="Создание",
+                old_value="",
+                new_value="Ошибка создана",
+            )
 
             return redirect("bug_list")
     else:
@@ -62,6 +69,13 @@ def bug_create(request):
             bug.author = request.user
             bug.save()
 
+            BugHistory.objects.create(
+                bug=bug,
+                author=request.user,
+                field_name="Создание",
+                old_value="",
+                new_value="Ошибка создана",
+            )
 
             return redirect("bug_list")
     else:
@@ -112,8 +126,32 @@ def bug_update(request, bug_id):
             new_priority = updated_bug.get_priority_display()
             new_assignee = str(updated_bug.assignee) if updated_bug.assignee else "—"
 
+            if old_status != new_status:
+                BugHistory.objects.create(
+                    bug=updated_bug,
+                    author=request.user,
+                    field_name="Статус",
+                    old_value=old_status,
+                    new_value=new_status,
+                )
 
+            if old_priority != new_priority:
+                BugHistory.objects.create(
+                    bug=updated_bug,
+                    author=request.user,
+                    field_name="Приоритет",
+                    old_value=old_priority,
+                    new_value=new_priority,
+                )
 
+            if old_assignee != new_assignee:
+                BugHistory.objects.create(
+                    bug=updated_bug,
+                    author=request.user,
+                    field_name="Исполнитель",
+                    old_value=old_assignee,
+                    new_value=new_assignee,
+                )
 
             return redirect("bug_detail", bug_id=bug.id)
     else:
@@ -155,8 +193,32 @@ def bug_update(request, bug_id):
             new_priority = updated_bug.get_priority_display()
             new_assignee = str(updated_bug.assignee) if updated_bug.assignee else "—"
 
+            if old_status != new_status:
+                BugHistory.objects.create(
+                    bug=updated_bug,
+                    author=request.user,
+                    field_name="Статус",
+                    old_value=old_status,
+                    new_value=new_status,
+                )
 
+            if old_priority != new_priority:
+                BugHistory.objects.create(
+                    bug=updated_bug,
+                    author=request.user,
+                    field_name="Приоритет",
+                    old_value=old_priority,
+                    new_value=new_priority,
+                )
 
+            if old_assignee != new_assignee:
+                BugHistory.objects.create(
+                    bug=updated_bug,
+                    author=request.user,
+                    field_name="Исполнитель",
+                    old_value=old_assignee,
+                    new_value=new_assignee,
+                )
 
             return redirect("bug_detail", bug_id=bug.id)
     else:
@@ -200,6 +262,7 @@ def bug_detail(request, bug_id):
             "assignee",
         ).prefetch_related(
             "comments__author",
+            "history_entries__author",
         ),
         id=bug_id,
     )

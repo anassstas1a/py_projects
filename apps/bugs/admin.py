@@ -32,3 +32,17 @@ class BugAdmin(admin.ModelAdmin):
         "actual_result",
     )
     autocomplete_fields = ("project", "game_version", "author", "assignee")
+
+
+@admin.register(BugComment)
+class BugCommentAdmin(admin.ModelAdmin):
+    list_display = ("id", "bug", "author", "created_at")
+    search_fields = ("text",)
+    autocomplete_fields = ("bug", "author")
+
+
+@admin.register(BugHistory)
+class BugHistoryAdmin(admin.ModelAdmin):
+    list_display = ("id", "bug", "field_name", "author", "created_at")
+    search_fields = ("field_name", "old_value", "new_value")
+    autocomplete_fields = ("bug", "author")

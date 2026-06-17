@@ -133,3 +133,30 @@ class BugComment(models.Model):
 
     def __str__(self):
         return f"Комментарий к #{self.bug_id}"
+
+
+class BugHistory(models.Model):
+    bug = models.ForeignKey(
+        Bug,
+        on_delete=models.CASCADE,
+        related_name="history_entries",
+        verbose_name="Ошибка",
+    )
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        verbose_name="Кто изменил",
+    )
+    field_name = models.CharField(max_length=100, verbose_name="Поле")
+    old_value = models.TextField(blank=True, verbose_name="Старое значение")
+    new_value = models.TextField(blank=True, verbose_name="Новое значение")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата изменения")
+
+    class Meta:
+        verbose_name = "История изменений"
+        verbose_name_plural = "История изменений"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.field_name}: {self.old_value} → {self.new_value}"
