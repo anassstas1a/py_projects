@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Свободные ошибки{% endblock %}
+{% block page_title %}Свободные ошибки{% endblock %}
+{% block page_subtitle %}Ошибки без назначенного исполнителя{% endblock %}
+
+{% block content %}
+    <section class="hero-card">
+        <h2>Свободные ошибки</h2>
+        <p>На этой странице отображаются ошибки, которые ещё никому не назначены.</p>
+    </section>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-label">Всего свободных</span>
+            <strong class="stat-value">{{ stats.total_bugs }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">Критических</span>
+            <strong class="stat-value">{{ stats.critical_bugs }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">Новых</span>
+            <strong class="stat-value">{{ stats.new_bugs }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">В работе</span>
+            <strong class="stat-value">{{ stats.in_progress_bugs }}</strong>
+        </div>
+    </section>
+
+    {% if bugs %}
+        <div class="table-card" style="margin-top: 24px;">
+            <table class="styled-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Название</th>
+                        <th>Проект</th>
+                        <th>Версия</th>
+                        <th>Статус</th>
+                        <th>Приоритет</th>
+                        <th>Автор</th>
+                        <th>Дата создания</th>
+                        <th>Действие</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bug in bugs %}
+                        <tr>
+                            <td>#{{ bug.id }}</td>
+                            <td>
+                                <a href="/bugs/{{ bug.id }}/" class="table-link">{{ bug.title }}</a>
+                            </td>
+                            <td>{{ bug.project }}</td>
+                            <td>
+                                {% if bug.game_version %}
+                                    {{ bug.game_version.version }}
+                                    {% if bug.game_version.build_number %}
+                                        ({{ bug.game_version.build_number }})
+                                    {% endif %}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if bug.status == "new" %}
+                                    <span class="badge badge-status-new">Новая</span>
+                                {% elif bug.status == "in_progress" %}
+                                    <span class="badge badge-status-in-progress">В работе</span>
+                                {% elif bug.status == "fixed" %}
+                                    <span class="badge badge-status-fixed">Исправлена</span>
+                                {% elif bug.status == "ready_for_test" %}
+                                    <span class="badge badge-status-ready">Готова к проверке</span>
+                                {% elif bug.status == "closed" %}
+                                    <span class="badge badge-status-closed">Закрыта</span>
+                                {% elif bug.status == "rejected" %}
+                                    <span class="badge badge-status-rejected">Отклонена</span>
+                                {% else %}
+                                    <span class="badge badge-muted">{{ bug.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if bug.priority == "low" %}
+                                    <span class="badge badge-priority-low">Низкий</span>
+                                {% elif bug.priority == "medium" %}
+                                    <span class="badge badge-priority-medium">Средний</span>
+                                {% elif bug.priority == "high" %}
+                                    <span class="badge badge-priority-high">Высокий</span>
+                                {% elif bug.priority == "critical" %}
+                                    <span class="badge badge-priority-critical">Критический</span>
+                                {% else %}
+                                    <span class="badge badge-muted">{{ bug.get_priority_display }}</span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ bug.author }}</td>
+                            <td>{{ bug.created_at|date:"d.m.Y H:i" }}</td>
+                            <td>
+                                <form method="post" action="/bugs/{{ bug.id }}/take/" class="take-button-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-small">Взять в работу</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state" style="margin-top: 24px;">
+            <h3>Свободных ошибок нет</h3>
+            <p>Все задачи уже распределены по исполнителям.</p>
+        </div>
+    {% endif %}
+{% endblock %}

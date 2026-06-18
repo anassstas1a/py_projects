@@ -844,3 +844,32 @@ input[type="checkbox"] {
     font-size: 14px;
     font-weight: 600;
 }
+
+/* Быстрое редактирование */
+
+.inline-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 210px;
+}
+
+.inline-edit-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.inline-edit-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.inline-edit-select {
+    min-width: 180px;
+}
+
+.take-button-form {
+    margin: 0;
+}
