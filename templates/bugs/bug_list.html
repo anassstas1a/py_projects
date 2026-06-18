@@ -111,6 +111,16 @@
                                 {% if bug.assignee %}
                                     {{ bug.assignee }}
                                 {% elif bug.status != "closed" and bug.status != "rejected" %}
+                                    {% if role_flags.is_developer or role_flags.is_manager or role_flags.is_admin %}
+                                        <form method="post" action="/bugs/{{ bug.id }}/take/" class="take-button-form">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-small">
+                                                Взять в работу
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        —
+                                    {% endif %}
                                 {% else %}
                                     —
                                 {% endif %}

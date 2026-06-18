@@ -25,6 +25,107 @@ from apps.users.permissions import (
 )
 
 
+def get_open_bugs(queryset):
+    return queryset.exclude(
+        status__in=[
+            Bug.Status.CLOSED,
+            Bug.Status.REJECTED,
+        ]
+    )
+
+
+def get_overdue_bugs(queryset):
+    return queryset.filter(deadline__lt=timezone.localdate()).exclude(
+        status__in=[
+            Bug.Status.CLOSED,
+            Bug.Status.REJECTED,
+        ]
+    )
+
+
+def get_developer_allowed_statuses(bug):
+    status_labels = dict(Bug.Status.choices)
+
+    transitions = {
+        Bug.Status.NEW: [
+            Bug.Status.IN_PROGRESS,
+        ],
+        Bug.Status.IN_PROGRESS: [
+            Bug.Status.READY_FOR_TEST,
+        ],
+    }
+
+    allowed_values = transitions.get(bug.status, [])
+
+    return [(value, status_labels.get(value, value)) for value in allowed_values]
+
+
+def get_filtered_bugs(request):
+    bugs = Bug.objects.select_related(
+        "project",
+        "game_version",
+        "author",
+        "assignee",
+    ).order_by("-created_at")
+
+    status = request.GET.get("status")
+    priority = request.GET.get("priority")
+    project_id = request.GET.get("project")
+    query = request.GET.get("q")
+    assignee = request.GET.get("assignee")
+    deadline_status = request.GET.get("deadline_status")
+    state = request.GET.get("state")
+
+    if status:
+        bugs = bugs.filter(status=status)
+
+    if priority:
+        bugs = bugs.filter(priority=priority)
+
+    if project_id:
+        bugs = bugs.filter(project_id=project_id)
+
+    if query:
+        bugs = bugs.filter(Q(title__icontains=query) | Q(description__icontains=query))
+
+    if assignee == "unassigned":
+        bugs = bugs.filter(assignee__isnull=True)
+    elif assignee:
+        bugs = bugs.filter(assignee_id=assignee)
+
+    if deadline_status == "overdue":
+        bugs = get_overdue_bugs(bugs)
+
+    elif deadline_status == "not_overdue":
+        bugs = bugs.exclude(
+            Q(deadline__lt=timezone.localdate())
+            & ~Q(
+                status__in=[
+                    Bug.Status.CLOSED,
+                    Bug.Status.REJECTED,
+                ]
+            )
+        )
+
+    if state == "open":
+        bugs = bugs.exclude(
+            status__in=[
+                Bug.Status.CLOSED,
+                Bug.Status.REJECTED,
+            ]
+        )
+
+    elif state == "completed":
+        bugs = bugs.filter(
+            status__in=[
+                Bug.Status.CLOSED,
+                Bug.Status.REJECTED,
+            ]
+        )
+
+    return bugs
+
+
 @login_required
 def bug_list(request):
     bugs = Bug.objects.select_related("project", "game_version", "assignee")
@@ -252,6 +353,79 @@ def bug_delete(request, bug_id):
     )
 
 
+@role_required(ROLE_DEVELOPER, ROLE_MANAGER, ROLE_ADMIN)
+def take_bug(request, bug_id):
+    bug = get_object_or_404(Bug, id=bug_id)
+
+    if request.method != "POST":
+        return redirect("bug_list")
+
+    if bug.assignee:
+        return redirect("bug_list")
+
+    if bug.status in [Bug.Status.CLOSED, Bug.Status.REJECTED]:
+        return redirect("bug_list")
+
+    old_assignee = "—"
+    old_status = bug.get_status_display()
+
+    bug.assignee = request.user
+    bug.status = Bug.Status.IN_PROGRESS
+    bug.save()
+
+    BugHistory.objects.create(
+        bug=bug,
+        author=request.user,
+        field_name="Исполнитель",
+        old_value=old_assignee,
+        new_value=str(request.user),
+    )
+
+    if old_status != bug.get_status_display():
+        BugHistory.objects.create(
+            bug=bug,
+            author=request.user,
+            field_name="Статус",
+            old_value=old_status,
+            new_value=bug.get_status_display(),
+        )
+
+    return redirect(request.META.get("HTTP_REFERER", "/bugs/"))
+
+
+@role_required(ROLE_TESTER, ROLE_MANAGER, ROLE_ADMIN)
+def assign_bug(request, bug_id):
+    bug = get_object_or_404(Bug, id=bug_id)
+
+    if not can_assign_bug(request.user, bug):
+        raise PermissionDenied
+
+    if request.method == "POST":
+        assignee_id = request.POST.get("assignee")
+        old_assignee = str(bug.assignee) if bug.assignee else "—"
+
+        if assignee_id:
+            new_assignee = get_object_or_404(User, id=assignee_id)
+            bug.assignee = new_assignee
+            new_assignee_text = str(new_assignee)
+        else:
+            bug.assignee = None
+            new_assignee_text = "—"
+
+        if old_assignee != new_assignee_text:
+            bug.save()
+
+            BugHistory.objects.create(
+                bug=bug,
+                author=request.user,
+                field_name="Исполнитель",
+                old_value=old_assignee,
+                new_value=new_assignee_text,
+            )
+
+    return redirect("bug_detail", bug_id=bug.id)
+
+
 @login_required
 def bug_detail(request, bug_id):
     bug = get_object_or_404(
@@ -302,6 +476,131 @@ def bug_detail(request, bug_id):
             "developers": developers,
             "can_edit_current_bug": can_edit_bug(request.user, bug),
             "can_assign_current_bug": can_assign_bug(request.user, bug),
+        },
+    )
+
+
+@role_required(ROLE_DEVELOPER, ROLE_MANAGER, ROLE_ADMIN)
+def my_tasks(request):
+    if request.method == "POST":
+        bug_id = request.POST.get("bug_id")
+        new_status = request.POST.get("status")
+
+        bug = get_object_or_404(Bug, id=bug_id)
+
+        if bug.assignee != request.user:
+            raise PermissionDenied
+
+        allowed_statuses = {value for value, _ in get_developer_allowed_statuses(bug)}
+
+        if new_status not in allowed_statuses:
+            raise PermissionDenied
+
+        old_status = bug.get_status_display()
+        bug.status = new_status
+        bug.save()
+
+        BugHistory.objects.create(
+            bug=bug,
+            author=request.user,
+            field_name="Статус",
+            old_value=old_status,
+            new_value=bug.get_status_display(),
+        )
+
+        return redirect("my_tasks")
+
+    bugs = (
+        Bug.objects.select_related(
+            "project",
+            "game_version",
+            "author",
+            "assignee",
+        )
+        .filter(assignee=request.user)
+        .order_by("-created_at")
+    )
+
+    for bug in bugs:
+        bug.allowed_statuses = get_developer_allowed_statuses(bug)
+
+    stats = {
+        "total_bugs": bugs.count(),
+        "open_bugs": get_open_bugs(bugs).count(),
+        "critical_bugs": bugs.filter(priority=Bug.Priority.CRITICAL).count(),
+    }
+
+    return render(
+        request,
+        "bugs/my_tasks.html",
+        {
+            "bugs": bugs,
+            "stats": stats,
+        },
+    )
+
+
+@role_required(ROLE_TESTER, ROLE_MANAGER, ROLE_ADMIN)
+def reported_bugs(request):
+    if request.method == "POST":
+        bug_id = request.POST.get("bug_id")
+        new_status = request.POST.get("status")
+
+        bug = get_object_or_404(
+            Bug,
+            id=bug_id,
+            author=request.user,
+        )
+
+        if bug.status != Bug.Status.READY_FOR_TEST:
+            raise PermissionDenied
+
+        allowed_statuses = {
+            Bug.Status.CLOSED,
+            Bug.Status.IN_PROGRESS,
+        }
+
+        if new_status not in allowed_statuses:
+            raise PermissionDenied
+
+        old_status = bug.get_status_display()
+
+        bug.status = new_status
+        bug.save()
+
+        BugHistory.objects.create(
+            bug=bug,
+            author=request.user,
+            field_name="Статус",
+            old_value=old_status,
+            new_value=bug.get_status_display(),
+        )
+
+        return redirect("reported_bugs")
+
+    bugs = (
+        Bug.objects.select_related(
+            "project",
+            "game_version",
+            "author",
+            "assignee",
+        )
+        .filter(author=request.user)
+        .order_by("-created_at")
+    )
+
+    stats = {
+        "total_bugs": bugs.count(),
+        "open_bugs": get_open_bugs(bugs).count(),
+        "critical_bugs": bugs.filter(priority=Bug.Priority.CRITICAL).count(),
+    }
+
+    return render(
+        request,
+        "bugs/reported_bugs.html",
+        {
+            "bugs": bugs,
+            "stats": stats,
         },
     )
 

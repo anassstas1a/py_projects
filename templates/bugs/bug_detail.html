@@ -125,7 +125,32 @@
         </div>
     </div>
 
-        <div class="detail-card comments-card">
+        {% if can_assign_current_bug %}
+            <div class="detail-card" style="margin-top: 24px;">
+                <h3>Назначение исполнителя</h3>
+
+                <form method="post" action="/bugs/{{ bug.id }}/assign/" class="form-card no-shadow">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <select name="assignee" id="assignee" class="form-control">
+                            <option value="">Не назначен</option>
+                            {% for user in developers %}
+                                <option value="{{ user.id }}" {% if bug.assignee and bug.assignee.id == user.id %}selected{% endif %}>
+                                    {{ user.username }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn">Сохранить назначение</button>
+                    </div>
+                </form>
+            </div>
+        {% endif %}
+        
+    <div class="detail-card comments-card">
         <h3>Комментарии</h3>
 
         {% if bug.comments.all %}
