@@ -128,8 +128,46 @@ def get_filtered_bugs(request):
 
 @login_required
 def bug_list(request):
-    bugs = Bug.objects.select_related("project", "game_version", "assignee")
-    return render(request, "bugs/bug_list.html", {"bugs": bugs})
+    bugs = get_filtered_bugs(request)
+    projects = Project.objects.order_by("name")
+
+    assignees = (
+        User.objects.filter(
+            groups__name__in=[
+                ROLE_DEVELOPER,
+                ROLE_MANAGER,
+                ROLE_ADMIN,
+            ],
+            is_active=True,
+        )
+        .distinct()
+        .order_by("username")
+    )
+
+    status = request.GET.get("status")
+    priority = request.GET.get("priority")
+    project_id = request.GET.get("project")
+    query = request.GET.get("q")
+    assignee = request.GET.get("assignee")
+    deadline_status = request.GET.get("deadline_status")
+    state = request.GET.get("state")
+
+    context = {
+        "bugs": bugs,
+        "projects": projects,
+        "assignees": assignees,
+        "selected_status": status or "",
+        "selected_priority": priority or "",
+        "selected_project": project_id or "",
+        "selected_assignee": assignee or "",
+        "selected_deadline_status": deadline_status or "",
+        "selected_state": state or "",
+        "query": query or "",
+        "status_choices": Bug.Status.choices,
+        "priority_choices": Bug.Priority.choices,
+    }
+
+    return render(request, "bugs/bug_list.html", context)
 
 
 @role_required(ROLE_TESTER, ROLE_MANAGER, ROLE_ADMIN)

@@ -15,6 +15,117 @@
         </div>
     </div>
 
+    <div class="filter-card bugs-filter-card">
+        <form method="get" class="bugs-filter-form">
+            <div class="bugs-filter-row bugs-filter-row-secondary">
+                <div class="filter-group bugs-filter-search">
+                    <label for="q">Поиск</label>
+                    <input
+                        type="text"
+                        name="q"
+                        id="q"
+                        class="form-control"
+                        value="{{ query }}"
+                        placeholder="Название или описание ошибки"
+                    >
+                </div>
+
+                <div class="filter-group">
+                    <label for="status">Статус</label>
+                    <select name="status" id="status" class="form-control">
+                        <option value="">Все</option>
+
+                        {% for value, label in status_choices %}
+                            <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="priority">Приоритет</label>
+                    <select name="priority" id="priority" class="form-control">
+                        <option value="">Все</option>
+
+                        {% for value, label in priority_choices %}
+                            <option value="{{ value }}" {% if selected_priority == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="bugs-filter-row bugs-filter-row-secondary">
+                <div class="filter-group">
+                    <label for="project">Проект</label>
+                    <select name="project" id="project" class="form-control">
+                        <option value="">Все</option>
+
+                        {% for project in projects %}
+                            <option value="{{ project.id }}" {% if selected_project == project.id|stringformat:"s" %}selected{% endif %}>
+                                {{ project.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="assignee">Исполнитель</label>
+                    <select name="assignee" id="assignee" class="form-control">
+                        <option value="">Все</option>
+
+                        <option value="unassigned" {% if selected_assignee == "unassigned" %}selected{% endif %}>
+                            Без исполнителя
+                        </option>
+
+                        {% for user in assignees %}
+                            <option value="{{ user.id }}" {% if selected_assignee == user.id|stringformat:"s" %}selected{% endif %}>
+                                {{ user.username }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="deadline_status">Срок</label>
+                    <select name="deadline_status" id="deadline_status" class="form-control">
+                        <option value="">Все</option>
+
+                        <option value="overdue" {% if selected_deadline_status == "overdue" %}selected{% endif %}>
+                            Просроченные
+                        </option>
+
+                        <option value="not_overdue" {% if selected_deadline_status == "not_overdue" %}selected{% endif %}>
+                            Не просроченные
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="state">Состояние</label>
+                    <select name="state" id="state" class="form-control">
+                        <option value="">Все</option>
+
+                        <option value="open" {% if selected_state == "open" %}selected{% endif %}>
+                            Только открытые
+                        </option>
+
+                        <option value="completed" {% if selected_state == "completed" %}selected{% endif %}>
+                            Только завершённые
+                        </option>
+                    </select>
+                </div>
+
+                <div class="bugs-filter-actions">
+                    <button type="submit" class="btn">Применить</button>
+                    <a href="/bugs/" class="btn btn-secondary">Сбросить</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
     {% if bugs %}
         <div class="table-card">
             <table class="styled-table">
