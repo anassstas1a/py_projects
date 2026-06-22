@@ -9,6 +9,14 @@
         <div></div>
 
         <div class="header-actions">
+            <a href="/bugs/export/csv/?q={{ query }}&status={{ selected_status }}&priority={{ selected_priority }}&project={{ selected_project }}&assignee={{ selected_assignee }}&deadline_status={{ selected_deadline_status }}&state={{ selected_state }}" class="btn btn-secondary">
+                Экспорт CSV
+            </a>
+
+            <a href="/bugs/export/excel/?q={{ query }}&status={{ selected_status }}&priority={{ selected_priority }}&project={{ selected_project }}&assignee={{ selected_assignee }}&deadline_status={{ selected_deadline_status }}&state={{ selected_state }}" class="btn btn-secondary">
+                Экспорт Excel
+            </a>
+
             {% if role_flags.can_create_bug %}
                 <a href="/bugs/create/" class="btn">Зарегистрировать ошибку</a>
             {% endif %}

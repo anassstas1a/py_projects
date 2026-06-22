@@ -170,6 +170,134 @@ def bug_list(request):
     return render(request, "bugs/bug_list.html", context)
 
 
+@login_required
+def export_bugs_csv(request):
+    bugs = get_filtered_bugs(request)
+
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = (
+        f'attachment; filename="bugs_report_{timestamp}.csv"'
+    )
+
+    response.write("\ufeff")
+    writer = csv.writer(response, delimiter=";")
+
+    writer.writerow(
+        [
+            "ID",
+            "Название",
+            "Описание",
+            "Проект",
+            "Версия",
+            "Статус",
+            "Приоритет",
+            "Тип ошибки",
+            "Автор",
+            "Исполнитель",
+            "Срок исправления",
+            "Дата создания",
+            "Дата обновления",
+        ]
+    )
+
+    for bug in bugs:
+        writer.writerow(
+            [
+                bug.id,
+                bug.title,
+                bug.description,
+                str(bug.project),
+                str(bug.game_version) if bug.game_version else "",
+                bug.get_status_display(),
+                bug.get_priority_display(),
+                bug.get_bug_type_display(),
+                str(bug.author),
+                str(bug.assignee) if bug.assignee else "",
+                bug.deadline.strftime("%d.%m.%Y") if bug.deadline else "",
+                bug.created_at.strftime("%d.%m.%Y %H:%M"),
+                bug.updated_at.strftime("%d.%m.%Y %H:%M"),
+            ]
+        )
+
+    return response
+
+
+@login_required
+def export_bugs_excel(request):
+    bugs = get_filtered_bugs(request)
+
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = "Ошибки"
+
+    headers = [
+        "ID",
+        "Название",
+        "Описание",
+        "Проект",
+        "Версия",
+        "Статус",
+        "Приоритет",
+        "Тип ошибки",
+        "Автор",
+        "Исполнитель",
+        "Срок исправления",
+        "Дата создания",
+        "Дата обновления",
+    ]
+    sheet.append(headers)
+
+    for bug in bugs:
+        sheet.append(
+            [
+                bug.id,
+                bug.title,
+                bug.description,
+                str(bug.project),
+                str(bug.game_version) if bug.game_version else "",
+                bug.get_status_display(),
+                bug.get_priority_display(),
+                bug.get_bug_type_display(),
+                str(bug.author),
+                str(bug.assignee) if bug.assignee else "",
+                bug.deadline.strftime("%d.%m.%Y") if bug.deadline else "",
+                bug.created_at.strftime("%d.%m.%Y %H:%M"),
+                bug.updated_at.strftime("%d.%m.%Y %H:%M"),
+            ]
+        )
+
+    column_widths = {
+        "A": 8,
+        "B": 35,
+        "C": 50,
+        "D": 22,
+        "E": 18,
+        "F": 18,
+        "G": 18,
+        "H": 20,
+        "I": 18,
+        "J": 18,
+        "K": 18,
+        "L": 20,
+        "M": 20,
+    }
+
+    for column, width in column_widths.items():
+        sheet.column_dimensions[column].width = width
+
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    response["Content-Disposition"] = (
+        f'attachment; filename="bugs_report_{timestamp}.xlsx"'
+    )
+
+    workbook.save(response)
+    return response
+
+
 @role_required(ROLE_TESTER, ROLE_MANAGER, ROLE_ADMIN)
 def bug_create(request):
     if request.method == "POST":
