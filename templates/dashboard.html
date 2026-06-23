@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Панель управления{% endblock %}
+{% block page_title %}Панель управления{% endblock %}
+{% block page_subtitle %}Сводная статистика по ошибкам, проектам, статусам и приоритетам{% endblock %}
+
+{% block content %}
+    <div class="filter-card">
+        <form method="get" class="dashboard-filter-form">
+            <div class="filter-group">
+                <label for="project">Проект</label>
+                <select name="project" id="project" class="form-control">
+                    <option value="">Все проекты</option>
+                    {% for project in projects %}
+                        <option value="{{ project.id }}" {% if selected_project == project.id|stringformat:"s" %}selected{% endif %}>
+                            {{ project.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="btn">Показать</button>
+                <a href="/dashboard/" class="btn btn-secondary">Сбросить</a>
+            </div>
+        </form>
+    </div>
+
+    {% if selected_project_obj %}
+        <div class="hero-card">
+            <p class="section-text">
+                Сейчас показана статистика по проекту: <strong>{{ selected_project_obj.name }}</strong>.
+            </p>
+        </div>
+    {% endif %}
+
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <span class="metric-label">Всего ошибок</span>
+            <strong class="metric-value">{{ total_bugs }}</strong>
+        </div>
+
+        <div class="metric-card">
+            <span class="metric-label">Открытых</span>
+            <strong class="metric-value">{{ open_bugs }}</strong>
+        </div>
+
+        <div class="metric-card">
+            <span class="metric-label">Критических</span>
+            <strong class="metric-value">{{ critical_bugs }}</strong>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="detail-card">
+            <h3>Распределение ошибок по статусам</h3>
+
+            {% if status_stats %}
+                <div class="summary-list">
+                    {% for item in status_stats %}
+                        <div class="summary-item">
+                            <div class="summary-top">
+                                <span class="summary-name">{{ item.label }}</span>
+                                <span class="summary-count">{{ item.total }}</span>
+                            </div>
+
+                            <div class="summary-bar">
+                                <div
+                                    class="summary-bar-fill {{ item.css_class }}"
+                                    style="width: {{ item.percent }}%;"
+                                ></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="section-text">Статистика пока недоступна.</p>
+            {% endif %}
+        </div>
+
+        <div class="detail-card">
+            <h3>Распределение ошибок по приоритетам</h3>
+
+            {% if priority_stats %}
+                <div class="summary-list">
+                    {% for item in priority_stats %}
+                        <div class="summary-item">
+                            <div class="summary-top">
+                                <span class="summary-name">{{ item.label }}</span>
+                                <span class="summary-count">{{ item.total }}</span>
+                            </div>
+
+                            <div class="summary-bar">
+                                <div
+                                    class="summary-bar-fill {{ item.css_class }}"
+                                    style="width: {{ item.percent }}%;"
+                                ></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="section-text">Статистика пока недоступна.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if not selected_project_obj %}
+        <div class="detail-card dashboard-projects-card">
+            <h3>Сводка по проектам</h3>
+
+            {% if project_stats %}
+                <div class="project-summary-list">
+                    {% for project in project_stats %}
+                        <div class="project-summary-item">
+                            <div class="project-summary-top">
+                                <a href="/projects/{{ project.id }}/" class="table-link">
+                                    <strong>{{ project.name }}</strong>
+                                </a>
+
+                                <span class="summary-count">{{ project.total_bugs }}</span>
+                            </div>
+
+                            <div class="project-summary-meta">
+                                <span>Открытых: {{ project.open_bugs }}</span>
+                                <span>Критических: {{ project.critical_bugs }}</span>
+                            </div>
+
+                            <div class="summary-bar">
+                                <div
+                                    class="summary-bar-fill bar-project"
+                                    style="width: {{ project.percent }}%;"
+                                ></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="section-text">Проекты пока не добавлены.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

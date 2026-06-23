@@ -60,6 +60,140 @@ def get_developer_allowed_statuses(bug):
     return [(value, status_labels.get(value, value)) for value in allowed_values]
 
 
+@login_required
+def home(request):
+    return redirect("dashboard")
+
+
+@login_required
+def dashboard(request):
+    projects = Project.objects.order_by("name")
+    selected_project = request.GET.get("project")
+    selected_project_obj = None
+
+    bugs = Bug.objects.all()
+
+    if selected_project:
+        bugs = bugs.filter(project_id=selected_project)
+        selected_project_obj = Project.objects.filter(id=selected_project).first()
+
+    total_bugs = bugs.count()
+    open_bugs = get_open_bugs(bugs).count()
+    critical_bugs = bugs.filter(priority=Bug.Priority.CRITICAL).count()
+    overdue_bugs = get_overdue_bugs(bugs).count()
+
+    status_labels = dict(Bug.Status.choices)
+    priority_labels = dict(Bug.Priority.choices)
+
+    status_class_map = {
+        Bug.Status.NEW: "bar-status-new",
+        Bug.Status.IN_PROGRESS: "bar-status-in-progress",
+        Bug.Status.READY_FOR_TEST: "bar-status-ready",
+        Bug.Status.CLOSED: "bar-status-closed",
+        Bug.Status.REJECTED: "bar-status-rejected",
+    }
+
+    priority_class_map = {
+        Bug.Priority.LOW: "bar-priority-low",
+        Bug.Priority.MEDIUM: "bar-priority-medium",
+        Bug.Priority.HIGH: "bar-priority-high",
+        Bug.Priority.CRITICAL: "bar-priority-critical",
+    }
+
+    status_stats_raw = (
+        bugs.values("status").annotate(total=Count("id")).order_by("-total")
+    )
+
+    status_stats = [
+        {
+            "code": item["status"],
+            "label": status_labels.get(item["status"], item["status"]),
+            "total": item["total"],
+            "percent": (round(item["total"] * 100 / total_bugs) if total_bugs else 0),
+            "css_class": status_class_map.get(item["status"], "bar-default"),
+        }
+        for item in status_stats_raw
+    ]
+
+    priority_stats_raw = (
+        bugs.values("priority").annotate(total=Count("id")).order_by("-total")
+    )
+
+    priority_stats = [
+        {
+            "code": item["priority"],
+            "label": priority_labels.get(item["priority"], item["priority"]),
+            "total": item["total"],
+            "percent": (round(item["total"] * 100 / total_bugs) if total_bugs else 0),
+            "css_class": priority_class_map.get(item["priority"], "bar-default"),
+        }
+        for item in priority_stats_raw
+    ]
+
+    if selected_project:
+        project_stats = list(
+            Project.objects.filter(id=selected_project).annotate(
+                total_bugs=Count("bugs", distinct=True),
+                open_bugs=Count(
+                    "bugs",
+                    filter=~Q(
+                        bugs__status__in=[
+                            Bug.Status.CLOSED,
+                            Bug.Status.REJECTED,
+                        ]
+                    ),
+                    distinct=True,
+                ),
+                critical_bugs=Count(
+                    "bugs",
+                    filter=Q(bugs__priority=Bug.Priority.CRITICAL),
+                    distinct=True,
+                ),
+            )
+        )
+    else:
+        project_stats = list(
+            Project.objects.annotate(
+                total_bugs=Count("bugs", distinct=True),
+                open_bugs=Count(
+                    "bugs",
+                    filter=~Q(
+                        bugs__status__in=[
+                            Bug.Status.CLOSED,
+                            Bug.Status.REJECTED,
+                        ]
+                    ),
+                    distinct=True,
+                ),
+                critical_bugs=Count(
+                    "bugs",
+                    filter=Q(bugs__priority=Bug.Priority.CRITICAL),
+                    distinct=True,
+                ),
+            ).order_by("-total_bugs", "name")
+        )
+
+    for project in project_stats:
+        project.percent = (
+            round(project.total_bugs * 100 / total_bugs) if total_bugs else 0
+        )
+
+    context = {
+        "projects": projects,
+        "selected_project": selected_project or "",
+        "selected_project_obj": selected_project_obj,
+        "total_bugs": total_bugs,
+        "open_bugs": open_bugs,
+        "critical_bugs": critical_bugs,
+        "overdue_bugs": overdue_bugs,
+        "status_stats": status_stats,
+        "priority_stats": priority_stats,
+        "project_stats": project_stats,
+    }
+
+    return render(request, "dashboard.html", context)
+
+
 def get_filtered_bugs(request):
     bugs = Bug.objects.select_related(
         "project",
