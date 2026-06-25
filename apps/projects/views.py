@@ -1,6 +1,7 @@
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
+from apps.bugs.models import Bug
 from apps.projects.forms import GameVersionForm, ProjectForm
 from apps.projects.models import GameVersion, Project
 from apps.users.permissions import ROLE_ADMIN, ROLE_MANAGER, role_required
@@ -10,6 +11,12 @@ from django.contrib.auth.decorators import login_required
 @login_required
 def project_list(request):
     projects = Project.objects.annotate(
+        total_bugs=Count("bugs", distinct=True),
+        open_bugs=Count(
+            "bugs",
+            filter=~Q(bugs__status=Bug.Status.CLOSED),
+            distinct=True,
+        ),
         versions_count=Count("versions", distinct=True),
     ).order_by("name")
 
@@ -20,16 +27,28 @@ def project_list(request):
 def project_detail(request, project_id):
     project = get_object_or_404(
         Project.objects.annotate(
+            total_bugs=Count("bugs", distinct=True),
+            open_bugs=Count(
+                "bugs",
+                filter=~Q(bugs__status=Bug.Status.CLOSED),
+                distinct=True,
+            ),
             versions_count=Count("versions", distinct=True),
         ),
         id=project_id,
     )
 
     versions = project.versions.all().order_by("-created_at")
+    recent_bugs = project.bugs.select_related(
+        "game_version",
+        "author",
+        "assignee",
+    ).order_by("-created_at")[:10]
 
     context = {
         "project": project,
         "versions": versions,
+        "recent_bugs": recent_bugs,
     }
     return render(request, "projects/project_detail.html", context)
 

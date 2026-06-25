@@ -21,7 +21,7 @@
         </div>
     </div>
 
-    <div class="detail-grid">
+    <div class="project-detail-grid">
         <div class="detail-card">
             <h3>Основная информация</h3>
 
@@ -113,4 +113,44 @@
         </div>
     </div>
 
+    <div class="detail-card recent-bugs-card">
+        <h3>Последние ошибки проекта</h3>
+
+        {% if recent_bugs %}
+            <div class="table-card no-shadow">
+                <table class="styled-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            <th>Версия</th>
+                            <th>Статус</th>
+                            <th>Приоритет</th>
+                            <th>Исполнитель</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for bug in recent_bugs %}
+                            <tr>
+                                <td>#{{ bug.id }}</td>
+                                <td><a href="/bugs/{{ bug.id }}/" class="table-link">{{ bug.title }}</a></td>
+                                <td>
+                                    {% if bug.game_version %}
+                                        {{ bug.game_version.version }}{% if bug.game_version.build_number %} ({{ bug.game_version.build_number }}){% endif %}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>{{ bug.get_status_display }}</td>
+                                <td>{{ bug.get_priority_display }}</td>
+                                <td>{{ bug.assignee|default:"—" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="section-text">Ошибки по этому проекту пока отсутствуют.</p>
+        {% endif %}
+    </div>
 {% endblock %}
