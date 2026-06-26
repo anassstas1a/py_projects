@@ -1018,3 +1018,152 @@ input[type="checkbox"] {
 .take-button-form {
     margin: 0;
 }
+
+/* Адаптив */
+
+@media (max-width: 1180px) {
+    .bugs-filter-row-primary {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .bugs-filter-search {
+        grid-column: 1 / -1;
+    }
+
+    .bugs-filter-row-secondary {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .bugs-filter-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 1100px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .project-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 1000px) {
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .info-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .info-value {
+        text-align: left;
+    }
+
+    .project-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        padding: 20px;
+    }
+
+    .topbar {
+        padding: 24px 20px 16px;
+    }
+
+    .page-content {
+        padding: 0 20px 24px;
+    }
+}
+
+@media (max-width: 700px) {
+    .bugs-filter-row-primary,
+    .bugs-filter-row-secondary {
+        grid-template-columns: 1fr;
+    }
+
+    .bugs-filter-search {
+        grid-column: auto;
+    }
+
+    .bugs-filter-actions {
+        grid-column: auto;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 640px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar-title {
+        font-size: 28px;
+    }
+
+    .hero-card h2,
+    .section-title {
+        font-size: 24px;
+    }
+
+    .styled-table {
+        font-size: 13px;
+    }
+
+    .styled-table thead th,
+    .styled-table tbody td {
+        padding: 12px;
+    }
+
+    .project-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .project-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .version-head {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .version-actions {
+        width: 100%;
+    }
+
+    .metrics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-filter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .inline-edit-form {
+        min-width: 150px;
+    }
+
+    .inline-edit-select {
+        min-width: 150px;
+    }
+}
